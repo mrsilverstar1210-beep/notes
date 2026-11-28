@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Tsunami Notes</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#fff);--tx:var(--tg-theme-text-color,#111);--hint:var(--tg-theme-hint-color,#8a8a8a);
+--btn:var(--tg-theme-button-color,#2f80ed);--btx:var(--tg-theme-button-text-color,#fff);--sec:var(--tg-theme-secondary-bg-color,#f0f1f3);--red:#e24b4a}
+*{box-sizing:border-box;margin:0;font-family:-apple-system,system-ui,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.scr{display:none;height:100%;flex-direction:column}.scr.on{display:flex;animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.hint{color:var(--hint);font-size:14px;margin-top:6px}
+.ic{width:64px;height:64px;border-radius:50%;background:var(--sec);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.ic svg{width:28px;height:28px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dots{display:flex;gap:16px;margin:22px 0}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--hint);transition:.15s}
+.dots i.f{background:var(--tx);border-color:var(--tx);transform:scale(1.1)}
+.dots.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.err{color:var(--red);font-size:14px;min-height:18px}
+.pad{display:grid;grid-template-columns:repeat(3,74px);gap:14px;margin-top:10px}
+.pad button{height:74px;border-radius:50%;border:0;background:var(--sec);font-size:26px;transition:transform .08s}
+.pad button:active{transform:scale(.92)}.pad .x{background:none}
+.head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--sec)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--sec);display:flex;align-items:center;justify-content:center}
+.av svg,.head>svg{width:20px;height:20px}
+#list{flex:1;overflow-y:auto;padding:10px 10px 4px;display:flex;flex-direction:column;gap:4px;-webkit-overflow-scrolling:touch}
+.row{display:flex;animation:pop .16s ease-out}.row.out{justify-content:flex-end}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.m{max-width:78%;padding:7px 11px;border-radius:18px;font-size:15.5px;line-height:1.35;white-space:pre-wrap;word-wrap:break-word;position:relative}
+.in .m{background:var(--sec);border-bottom-left-radius:6px}.out .m{background:var(--btn);color:var(--btx);border-bottom-right-radius:6px}
+.t{display:block;font-size:11px;opacity:.65;text-align:right;margin-top:2px}
+.sending{opacity:.6}
+.day{align-self:center;font-size:12px;color:var(--hint);background:var(--sec);padding:3px 10px;border-radius:10px;margin:8px 0}
+.ph{padding:3px;overflow:hidden}.ph img{display:block;max-width:240px;max-height:320px;min-width:120px;min-height:90px;border-radius:15px;object-fit:cover;background:var(--sec)}
+.ph .t{position:absolute;right:10px;bottom:8px;background:rgba(0,0,0,.45);color:#fff;padding:1px 6px;border-radius:8px;opacity:1}
+.vn{background:none!important;padding:0;text-align:right}
+.vn .c{width:200px;height:200px;border-radius:50%;overflow:hidden;position:relative;background:var(--sec)}
+.vn video{width:100%;height:100%;object-fit:cover;display:block}
+.vn .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.vn .play span{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;color:#fff}
+.vn .ring{position:absolute;inset:0;pointer-events:none}
+.vn .t{color:var(--hint);opacity:1}
+.vo{display:flex;align-items:center;gap:10px;min-width:220px}
+.vo .pb{width:38px;height:38px;border-radius:50%;border:0;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.in .vo .pb{background:var(--btn);color:var(--btx)}.out .vo .pb{background:var(--btx);color:var(--btn)}
+.vo .pb svg{width:18px;height:18px}
+.wave{flex:1;display:flex;align-items:center;gap:2px;height:26px}
+.wave i{flex:1;border-radius:2px;background:currentColor;opacity:.35;min-height:3px}.wave i.on{opacity:1}
+.bar{display:flex;align-items:flex-end;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--sec);position:relative}
+.bar textarea{flex:1;resize:none;border:0;outline:0;border-radius:20px;background:var(--sec);color:var(--tx);padding:10px 14px;font-size:16px;max-height:130px;line-height:1.3}
+.ib{width:42px;height:42px;border:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--hint);touch-action:none;user-select:none;-webkit-user-select:none}
+.ib svg{width:24px;height:24px}.ib.pri{background:var(--btn);color:var(--btx)}
+.ib.rec{background:var(--red);color:#fff;transform:scale(1.35);transition:transform .15s}
+#recBar{position:absolute;left:0;right:56px;top:0;bottom:0;background:var(--bg);display:none;align-items:center;gap:10px;padding:0 14px}
+#recBar.on{display:flex}#recBar .dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}#recBar .sl{flex:1;color:var(--hint);font-size:14px;text-align:center}
+#vnPrev{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);width:240px;height:240px;border-radius:50%;overflow:hidden;display:none;border:3px solid var(--red);background:#000;z-index:5}
+#vnPrev.on{display:block;animation:pop .2s}#vnPrev video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#menu{position:absolute;left:8px;bottom:62px;background:var(--bg);border:1px solid var(--sec);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.15);display:none;overflow:hidden;z-index:6}
+#menu.on{display:block;animation:pop .15s}#menu button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 18px;border:0;background:none;font-size:15px}
+#menu svg{width:22px;height:22px;color:var(--btn)}
+#viewer{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;z-index:10}
+#viewer.on{display:flex;animation:fade .15s}#viewer img{max-width:100%;max-height:100%}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:8px 14px;border-radius:12px;font-size:14px;display:none;z-index:20}
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-vn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M21 6H9l-6 6 6 6h12zM16 10l-4 4M12 10l4 4"/></symbol>
+</svg>
+
+<div id="sLoad" class="scr on"><div class="center"><p class="hint">Yuklanmoqda…</p></div></div>
+
+<div id="sCover" class="scr"><div class="center">
+  <div class="ic"><svg><use href="#i-tool"/></svg></div>
+  <p>Servis xizmatlarida hozircha yangilik yo'q.</p>
+  <p class="hint">Keyinroq bog'laning.</p>
+</div></div>
+
+<div id="sPin" class="scr"><div class="center">
+  <div class="ic"><svg><use href="#i-lock"/></svg></div>
+  <p id="pinTitle" style="font-size:19px;font-weight:600">Parolni kiriting</p>
+  <p id="pinHint" class="hint">Chat faqat parol bilan ochiladi</p>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <p class="err" id="pinErr"></p>
+  <div class="pad" id="pad"></div>
+</div></div>
+
+<div id="sChat" class="scr">
+  <div class="head"><div class="av"><svg><use href="#i-user"/></svg></div>
+    <div style="flex:1"><b>Suhbatdosh</b><div id="st" class="hint" style="margin:0;font-size:12px">himoyalangan</div></div>
+    <svg style="color:var(--hint)"><use href="#i-lock"/></svg></div>
+  <div id="list"></div>
+  <div id="vnPrev"><video id="vnVideo" playsinline muted autoplay></video></div>
+  <div id="menu">
+    <button id="mGal"><svg><use href="#i-photo"/></svg>Galereya</button>
+    <button id="mCam"><svg><use href="#i-cam"/></svg>Rasmga olish</button>
+  </div>
+  <div class="bar">
+    <button class="ib" id="attach" aria-label="Qo'shish"><svg><use href="#i-clip"/></svg></button>
+    <textarea id="txt" rows="1" placeholder="Xabar"></textarea>
+    <button class="ib" id="act" aria-label="Yozish"><svg id="actIc"><use href="#i-mic"/></svg></button>
+    <div id="recBar"><span class="dot"></span><span id="recT">0:00</span><span class="sl" id="recSl">‹ bekor qilish uchun suring</span></div>
+  </div>
+  <input type="file" id="fGal" accept="image/*" hidden>
+  <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+</div>
+
+<div id="viewer"><img id="vImg" alt=""></div>
+<div id="toast"></div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+
+const API = 'https://gzbuonavayqgklmoyvta.supabase.co/functions/v1/notes';
+const W = window.Telegram?.WebApp;
+const initData = W?.initData || '';
+const $ = (id) => document.getElementById(id);
+let S = { token:null, me:null, sb:null, last:0, mode:'mic', firstTime:false, confirm:null, pin:'', busy:false };
+const pending = new Map();
+
+if (W) { W.ready(); W.expand(); W.disableVerticalSwipes?.(); }
+const haptic = (t) => W?.HapticFeedback?.impactOccurred?.(t || 'light');
+const show = (id) => document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
+const toast = (t) => { const e=$('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',2200); };
+async function call(action, extra) {
+  const r = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ action, initData, token:S.token, ...extra }) });
+  return r.json();
+}
+
+/* ---------- Start ---------- */
+(async function start(){
+  if (!initData) return show('sCover');
+  try {
+    const r = await call('status');
+    if (!r.ok || r.cover) return show('sCover');
+    S.firstTime = !r.hasPin;
+    if (S.firstTime) { $('pinTitle').textContent='Yangi parol o‘rnating'; $('pinHint').textContent='4 xonali raqam'; }
+    show('sPin');
+  } catch { show('sCover'); }
+})();
+
+/* ---------- PIN ---------- */
+['1','2','3','4','5','6','7','8','9','','0','del'].forEach(k=>{
+  const b=document.createElement('button');
+  if(!k){b.className='x';b.style.visibility='hidden';}
+  else if(k==='del'){b.className='x';b.innerHTML='<svg style="width:28px;height:28px"><use href="#i-back"/></svg>';}
+  else b.textContent=k;
+  b.onclick=()=>press(k); $('pad').appendChild(b);
+});
+const drawDots=()=>[...$('dots').children].forEach((d,i)=>d.classList.toggle('f',i<S.pin.length));
+function press(k){
+  if(!k||S.busy) return; haptic(); $('pinErr').textContent='';
+  if(k==='del') S.pin=S.pin.slice(0,-1); else if(S.pin.length<4) S.pin+=k;
+  drawDots(); if(S.pin.length===4) setTimeout(submitPin,90);
+}
+function pinFail(msg){ $('pinErr').textContent=msg; const d=$('dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); W?.HapticFeedback?.notificationOccurred?.('error'); }
+async function submitPin(){
+  const p=S.pin; S.pin=''; drawDots();
+  if(S.firstTime && S.confirm===null){ S.confirm=p; $('pinTitle').textContent='Parolni takrorlang'; return; }
+  if(S.firstTime && S.confirm!==p){ S.confirm=null; $('pinTitle').textContent='Yangi parol o‘rnating'; return pinFail('Parollar mos kelmadi'); }
+  S.busy=true;
+  try{
+    const r=await call('login',{pin:p});
+    if(r.ok){ Object.assign(S,{token:r.token,me:r.me}); W?.HapticFeedback?.notificationOccurred?.('success'); openChat(r); return; }
+    pinFail(r.error==='locked'?'Ko‘p xato. 5 daqiqadan keyin urinib ko‘ring':r.error==='wrong'?'Parol noto‘g‘ri'+(r.left>0?` (${r.left} ta urinish qoldi)`:''):'Xatolik, qayta urinib ko‘ring');
+  }catch{ pinFail('Internet bilan muammo'); }
+  finally{ S.busy=false; }
+}
+
+/* ---------- Chat ---------- */
+async function openChat(r){
+  show('sChat');
+  S.sb = createClient(r.sbUrl, r.anon, { auth:{ persistSession:false } });
+  S.sb.channel(r.channel).on('broadcast',{event:'new'},()=>load()).subscribe(st=>{ $('st').textContent = st==='SUBSCRIBED'?'onlayn':'himoyalangan'; });
+  await load(); setInterval(load, 15000);
+}
+const pad2=n=>String(n).padStart(2,'0');
+const hhmm=ts=>{const d=new Date(ts);return pad2(d.getHours())+':'+pad2(d.getMinutes());};
+const dur=s=>Math.floor(s/60)+':'+pad2(Math.floor(s%60));
+let lastDay='';
+function daySep(ts){ const d=new Date(ts).toLocaleDateString('uz-UZ',{day:'numeric',month:'long'});
+  if(d!==lastDay){ lastDay=d; const e=document.createElement('div'); e.className='day'; e.textContent=d; $('list').appendChild(e);} }
+const nearBottom=()=>{const l=$('list');return l.scrollHeight-l.scrollTop-l.clientHeight<120;};
+const toBottom=(smooth)=>{const l=$('list');l.scrollTo({top:l.scrollHeight,behavior:smooth?'smooth':'auto'});};
+
+/* media keshi: bir marta yuklab, telefonda saqlab qo'yadi */
+async function cached(path,url){
+  try{ const c=await caches.open('tn-media'); let r=await c.match(path);
+    if(!r){ const f=await fetch(url); if(!f.ok) throw 0; await c.put(path,f.clone()); r=f; }
+    return URL.createObjectURL(await r.blob());
+  }catch{ return url; }
+}
+
+function bubble(m, opt={}){
+  const out = String(m.from_id)===String(S.me);
+  const row=document.createElement('div'); row.className='row '+(out?'out':'in'); if(m.id) row.dataset.id=m.id;
+  const b=document.createElement('div'); b.className='m'; row.appendChild(b);
+  const time=`<span class="t">${hhmm(m.created_at||Date.now())}${out?(opt.sending?' ⏱':' ✓✓'):''}</span>`;
+  if(m.kind==='text'){ b.textContent=m.body; b.insertAdjacentHTML('beforeend',time); }
+  else if(m.kind==='photo'){
+    b.classList.add('ph'); const img=new Image(); img.alt=''; b.appendChild(img); b.insertAdjacentHTML('beforeend',time);
+    const set=s=>{img.src=s; img.onclick=()=>{$('vImg').src=s;$('viewer').classList.add('on');};};
+    if(opt.local) set(opt.local); else if(m.url) cached(m.media_path,m.url).then(set);
+    img.onload=()=>{ if(opt.stick) toBottom(); };
+  }
+  else if(m.kind==='video'){
+    b.classList.add('vn');
+    b.innerHTML=`<div class="c"><video playsinline preload="metadata" loop></video>
+      <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.5" stroke="var(--btn)" stroke-width="3" stroke-dasharray="304.7" stroke-dashoffset="304.7" transform="rotate(-90 50 50)"/></svg>
+      <div class="play"><span><svg style="width:22px;height:22px"><use href="#i-play"/></svg></span></div></div>
+      <span class="t">${m.duration?dur(m.duration)+' · ':''}${hhmm(m.created_at||Date.now())}</span>`;
+    const v=b.querySelector('video'), pl=b.querySelector('.play'), ring=b.querySelector('circle');
+    const set=s=>{ v.src=s+(s.startsWith('blob:')?'':'#t=0.1'); };
+    if(opt.local) set(opt.local); else if(m.url) cached(m.media_path,m.url).then(set);
+    b.onclick=()=>{ if(v.paused){ document.querySelectorAll('video,audio').forEach(x=>x!==v&&x.pause()); v.muted=false; v.loop=false; v.currentTime=0; v.play(); pl.style.display='none'; } else { v.pause(); pl.style.display='flex'; } };
+    v.ontimeupdate=()=>{ if(v.duration&&isFinite(v.duration)) ring.style.strokeDashoffset=304.7*(1-v.currentTime/v.duration); };
+    v.onended=()=>{ pl.style.display='flex'; ring.style.strokeDashoffset=304.7; };
+  }
+  else if(m.kind==='voice'){
+    const bars=Array.from({length:28},(_,i)=>{const x=Math.sin((Number(m.id||7)*13+i)*1.7)*0.5+0.5;return `<i style="height:${Math.round(20+x*80)}%"></i>`;}).join('');
+    b.innerHTML=`<div class="vo"><button class="pb"><svg><use href="#i-play"/></svg></button><div class="wave">${bars}</div><span style="font-size:12px;opacity:.75">${dur(m.duration||0)}</span></div>${time}`;
+    const a=new Audio(); a.preload='none'; const pb=b.querySelector('.pb'), use=pb.querySelector('use'), is=[...b.querySelectorAll('.wave i')];
+    let ready=opt.local?Promise.resolve(opt.local):null;
+    pb.onclick=async()=>{
+      if(!a.paused){a.pause();return;}
+      if(!a.src){ ready=ready||cached(m.media_path,m.url); a.src=await ready; }
+      document.querySelectorAll('video,audio').forEach(x=>x!==a&&x.pause()); a.play();
+    };
+    a.onplay=()=>use.setAttribute('href','#i-pause'); a.onpause=()=>use.setAttribute('href','#i-play');
+    a.ontimeupdate=()=>{ const d=isFinite(a.duration)?a.duration:(m.duration||1); const k=Math.round(a.currentTime/d*is.length); is.forEach((e,i)=>e.classList.toggle('on',i<k)); };
+    a.onended=()=>is.forEach(e=>e.classList.remove('on'));
+  }
+  if(opt.sending) b.classList.add('sending');
+  return row;
+}
+
+function addMsg(m, opt={}){
+  if(m.id && $('list').querySelector(`[data-id="${m.id}"]`)) return;
+  const stick = opt.force || nearBottom();
+  daySep(m.created_at||Date.now());
+  const row=bubble(m,{...opt,stick}); $('list').appendChild(row);
+  if(m.id>S.last) S.last=m.id;
+  if(stick) requestAnimationFrame(()=>toBottom(!opt.initial));
+  return row;
+}
+
+let loading=false, again=false;
+async function load(){
+  if(loading){ again=true; return; } loading=true;
+  try{
+    const initial = !S.last;
+    const r=await call('get',{after:S.last});
+    if(!r.ok){ if(r.error==='session') location.reload(); return; }
+    r.msgs.forEach(m=>{ if(pending.has(m.id)) return; addMsg(m,{initial, force:initial}); if(!initial && String(m.from_id)!==String(S.me)) haptic('medium'); });
+  }catch{} finally{ loading=false; if(again){ again=false; load(); } }
+}
+
+/* optimistik yuborish: darhol ko'rinadi, orqada yuboriladi */
+async function sendOptimistic(m, opt, job){
+  m.from_id=S.me; m.created_at=new Date().toISOString();
+  const row=addMsg(m,{...opt,sending:true,force:true});
+  try{
+    const r=await job();
+    if(!r.ok) throw new Error(r.error);
+    pending.set(r.msg.id,true);
+    if($('list').querySelector(`[data-id="${r.msg.id}"]`)) row.remove();
+    else { row.dataset.id=r.msg.id; row.querySelector('.m').classList.remove('sending'); const t=row.querySelector('.t'); if(t) t.innerHTML=t.innerHTML.replace('⏱','✓✓'); }
+    if(r.msg.id>S.last) S.last=r.msg.id;
+  }catch(e){ row.querySelector('.m').style.outline='2px solid var(--red)'; toast('Yuborilmadi. Internetni tekshiring'); }
+}
+
+async function uploadMedia(kind, blob, ext, extra={}){
+  const u=await call('upload',{kind,ext}); if(!u.ok) return u;
+  const { error } = await S.sb.storage.from('tn-media').uploadToSignedUrl(u.path, u.uploadToken, blob, { contentType: blob.type });
+  if(error) return { ok:false, error:error.message };
+  return call('media',{kind,path:u.path,mime:blob.type,...extra});
+}
+
+/* ---------- Matn ---------- */
+const txt=$('txt');
+function setAct(){ const has=txt.value.trim().length>0; $('act').classList.toggle('pri',has);
+  $('actIc').innerHTML=`<use href="#i-${has?'send':S.mode}"/>`; }
+txt.oninput=()=>{ txt.style.height='auto'; txt.style.height=Math.min(txt.scrollHeight,130)+'px'; setAct(); };
+function sendText(){
+  const text=txt.value.trim(); if(!text) return;
+  txt.value=''; txt.style.height=''; setAct(); txt.focus();
+  sendOptimistic({kind:'text',body:text},{},()=>call('send',{text}));
+}
+txt.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){ e.preventDefault(); sendText(); } });
+
+/* ---------- Rasm ---------- */
+let picking=false;
+$('attach').onclick=e=>{ e.stopPropagation(); $('menu').classList.toggle('on'); };
+document.addEventListener('click',()=>$('menu').classList.remove('on'));
+$('mGal').onclick=()=>{ picking=true; $('fGal').click(); };
+$('mCam').onclick=()=>{ picking=true; $('fCam').click(); };
+async function compress(file){
+  const img=await createImageBitmap(file).catch(()=>null); if(!img) return file;
+  const k=Math.min(1,1600/Math.max(img.width,img.height));
+  const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return new Promise(res=>c.toBlob(b=>res(b||file),'image/jpeg',0.82));
+}
+for(const id of ['fGal','fCam']) $(id).onchange=async e=>{
+  setTimeout(()=>picking=false,1500);
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  const blob=await compress(f); const local=URL.createObjectURL(blob);
+  sendOptimistic({kind:'photo'},{local},()=>uploadMedia('photo',blob,'jpg'));
+};
+
+/* ---------- Ovoz va doira video ---------- */
+const act=$('act');
+let rec=null, stream=null, chunks=[], recStart=0, recTimer=null, holdT=null, startX=0, cancelled=false, holding=false;
+function pickMime(kind){
+  const list = kind==='voice' ? ['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm']
+                              : ['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  return list.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+}
+async function startRec(){
+  const kind=S.mode==='mic'?'voice':'video';
+  try{
+    stream = await navigator.mediaDevices.getUserMedia(kind==='voice'?{audio:{echoCancellation:true,noiseSuppression:true}}
+      :{audio:true,video:{facingMode:'user',width:{ideal:480},height:{ideal:480},aspectRatio:1}});
+  }catch{ toast(kind==='voice'?'Mikrofonga ruxsat bering':'Kamera va mikrofonga ruxsat bering'); holding=false; return; }
+  if(!holding){ stream.getTracks().forEach(t=>t.stop()); return; }
+  const mime=pickMime(kind);
+  rec=new MediaRecorder(stream, mime?{mimeType:mime,audioBitsPerSecond:48000,videoBitsPerSecond:700000}:undefined);
+  chunks=[]; rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.kind=kind; rec.start(250); recStart=Date.now(); cancelled=false;
+  if(kind==='video'){ $('vnVideo').srcObject=stream; $('vnPrev').classList.add('on'); }
+  act.classList.add('rec'); $('recBar').classList.add('on'); haptic('medium');
+  recTimer=setInterval(()=>{ const s=(Date.now()-recStart)/1000; $('recT').textContent=dur(s); if(s>=60) stopRec(); },200);
+}
+function stopRec(){
+  if(!rec) return; const r=rec; rec=null; clearInterval(recTimer);
+  act.classList.remove('rec'); $('recBar').classList.remove('on'); $('vnPrev').classList.remove('on'); $('recSl').style.color='';
+  const secs=Math.round((Date.now()-recStart)/1000);
+  r.onstop=()=>{
+    stream.getTracks().forEach(t=>t.stop()); $('vnVideo').srcObject=null;
+    if(cancelled||secs<1){ if(!cancelled) toast('Yozish uchun tugmani bosib turing'); return; }
+    const type=(r.mimeType||chunks[0]?.type||'').split(';')[0]||(r.kind==='voice'?'audio/webm':'video/webm');
+    const blob=new Blob(chunks,{type}); const ext=type.includes('mp4')?(r.kind==='voice'?'m4a':'mp4'):type.includes('ogg')?'ogg':'webm';
+    const local=URL.createObjectURL(blob);
+    sendOptimistic({kind:r.kind,duration:secs},{local},()=>uploadMedia(r.kind,blob,ext,{duration:secs}));
+  };
+  r.stop();
+}
+act.addEventListener('pointerdown',e=>{
+  if(txt.value.trim()) return;
+  e.preventDefault(); act.setPointerCapture(e.pointerId); startX=e.clientX; holding=true;
+  holdT=setTimeout(()=>{ holdT=null; startRec(); },220);
+});
+act.addEventListener('pointermove',e=>{
+  if(!rec) return; const dx=startX-e.clientX;
+  $('recSl').style.color = dx>60?'var(--red)':'';
+  if(dx>110){ cancelled=true; haptic('heavy'); stopRec(); }
+});
+const release=()=>{
+  if(txt.value.trim()) return;
+  holding=false;
+  if(holdT){ clearTimeout(holdT); holdT=null; S.mode=S.mode==='mic'?'vn':'mic'; setAct(); haptic(); return; }
+  stopRec();
+};
+act.addEventListener('pointerup',release); act.addEventListener('pointercancel',()=>{ cancelled=true; release(); });
+act.addEventListener('click',()=>{ if(txt.value.trim()) sendText(); });
+act.addEventListener('contextmenu',e=>e.preventDefault());
+
+$('viewer').onclick=()=>$('viewer').classList.remove('on');
+
+/* uzoq vaqt fonda qolsa — qayta PIN so'raladi */
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ hiddenAt=Date.now(); if(rec){cancelled=true;stopRec();} }
+  else if(S.token && !picking && Date.now()-hiddenAt>30000) location.reload();
+});
+</script>
+</body>
+</html>
