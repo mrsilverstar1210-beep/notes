@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Tsunami Notes</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 <style>
 :root{--bg:var(--tg-theme-bg-color,#fff);--tx:var(--tg-theme-text-color,#111);--hint:var(--tg-theme-hint-color,#8a8a8a);
 --btn:var(--tg-theme-button-color,#2f80ed);--btx:var(--tg-theme-button-text-color,#fff);--sec:var(--tg-theme-secondary-bg-color,#f0f1f3);--red:#e24b4a}
@@ -331,8 +332,31 @@ const act=$('act');
 let rec=null, stream=null, chunks=[], recStart=0, recTimer=null, holdT=null, startX=0, cancelled=false, holding=false;
 function pickMime(kind){
   const list = kind==='voice' ? ['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm']
-                              : ['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+                              : ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
   return list.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+}
+/* ovozni MP3 ga o'tkazish — Telegram'da ovozli xabar bo'lib boradi */
+async function toMp3(blob){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const buf=await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();
+    const data=buf.getChannelData(0), rate=buf.sampleRate, enc=new lamejs.Mp3Encoder(1,rate,64), out=[];
+    const pcm=new Int16Array(data.length); for(let i=0;i<data.length;i++){ const v=Math.max(-1,Math.min(1,data[i])); pcm[i]=v<0?v*32768:v*32767; }
+    for(let i=0;i<pcm.length;i+=1152){ const b=enc.encodeBuffer(pcm.subarray(i,i+1152)); if(b.length) out.push(new Uint8Array(b)); }
+    const e=enc.flush(); if(e.length) out.push(new Uint8Array(e));
+    return new Blob(out,{type:'audio/mpeg'});
+  }catch{ return null; }
+}
+/* doira video: kamerani kvadrat qilib kesib yozadi */
+let sq=null;
+function squareStream(cam){
+  const v=document.createElement('video'); v.muted=true; v.playsInline=true; v.srcObject=cam; v.play();
+  const c=document.createElement('canvas'); c.width=c.height=480; const g=c.getContext('2d');
+  let on=true; (function draw(){ if(!on) return; const w=v.videoWidth,h=v.videoHeight;
+    if(w&&h){ const s=Math.min(w,h); g.save(); g.translate(480,0); g.scale(-1,1); g.drawImage(v,(w-s)/2,(h-s)/2,s,s,0,0,480,480); g.restore(); }
+    requestAnimationFrame(draw); })();
+  const out=c.captureStream(30); cam.getAudioTracks().forEach(t=>out.addTrack(t));
+  sq={stop:()=>{on=false;v.srcObject=null;}}; return out;
 }
 async function startRec(){
   const kind=S.mode==='mic'?'voice':'video';
@@ -342,7 +366,8 @@ async function startRec(){
   }catch{ toast(kind==='voice'?'Mikrofonga ruxsat bering':'Kamera va mikrofonga ruxsat bering'); holding=false; return; }
   if(!holding){ stream.getTracks().forEach(t=>t.stop()); return; }
   const mime=pickMime(kind);
-  rec=new MediaRecorder(stream, mime?{mimeType:mime,audioBitsPerSecond:48000,videoBitsPerSecond:700000}:undefined);
+  const src = kind==='video' ? squareStream(stream) : stream;
+  rec=new MediaRecorder(src, mime?{mimeType:mime,audioBitsPerSecond:48000,videoBitsPerSecond:700000}:undefined);
   chunks=[]; rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   rec.kind=kind; rec.start(250); recStart=Date.now(); cancelled=false;
   if(kind==='video'){ $('vnVideo').srcObject=stream; $('vnPrev').classList.add('on'); }
@@ -354,12 +379,15 @@ function stopRec(){
   act.classList.remove('rec'); $('recBar').classList.remove('on'); $('vnPrev').classList.remove('on'); $('recSl').style.color='';
   const secs=Math.round((Date.now()-recStart)/1000);
   r.onstop=()=>{
-    stream.getTracks().forEach(t=>t.stop()); $('vnVideo').srcObject=null;
+    stream.getTracks().forEach(t=>t.stop()); $('vnVideo').srcObject=null; if(sq){sq.stop();sq=null;}
     if(cancelled||secs<1){ if(!cancelled) toast('Yozish uchun tugmani bosib turing'); return; }
     const type=(r.mimeType||chunks[0]?.type||'').split(';')[0]||(r.kind==='voice'?'audio/webm':'video/webm');
-    const blob=new Blob(chunks,{type}); const ext=type.includes('mp4')?(r.kind==='voice'?'m4a':'mp4'):type.includes('ogg')?'ogg':'webm';
-    const local=URL.createObjectURL(blob);
-    sendOptimistic({kind:r.kind,duration:secs},{local},()=>uploadMedia(r.kind,blob,ext,{duration:secs}));
+    const raw=new Blob(chunks,{type}); const local=URL.createObjectURL(raw);
+    sendOptimistic({kind:r.kind,duration:secs},{local},async()=>{
+      let blob=raw, ext=type.includes('mp4')?(r.kind==='voice'?'m4a':'mp4'):type.includes('ogg')?'ogg':'webm';
+      if(r.kind==='voice'){ const mp3=await toMp3(raw); if(mp3){ blob=mp3; ext='mp3'; } }
+      return uploadMedia(r.kind,blob,ext,{duration:secs});
+    });
   };
   r.stop();
 }
